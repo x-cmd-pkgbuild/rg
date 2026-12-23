@@ -10,7 +10,8 @@
 set -eu
 
 HERE="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
-OUT="$HERE/out"
+VDIR="$HERE/1.0.0-dev"
+OUT="$VDIR/out"
 TARGET="${1:-aarch64-macos}"
 
 case "$TARGET" in
@@ -25,9 +26,9 @@ LUA_INC="${LUA_INC:-/opt/homebrew/opt/lua/include/lua}"
 mkdir -p "$OUT/lib" "$OUT/lua" "$OUT/shell" "$OUT/sqlite"
 
 echo "== 导出层 =="
-( cd "$HERE/export" && cargo build --release )
-LIB="$HERE/export/target/release/libxpkg_rg.$EXT"
-[ -f "$LIB" ] || LIB="$HERE/export/target/release/libxpkg_rg.dylib"
+( cd "$VDIR/core" && cargo build --release )
+LIB="$VDIR/core/target/release/libxpkg_rg.$EXT"
+[ -f "$LIB" ] || LIB="$VDIR/core/target/release/libxpkg_rg.dylib"
 cp "$LIB" "$OUT/lib/libx_rg.$EXT"
 
 UNDEF=""
@@ -35,14 +36,14 @@ case "$ZT" in *darwin*|*macos*) UNDEF="-undefined dynamic_lookup" ;; esac
 
 echo "== lua =="
 zig cc -shared -fPIC -O2 -target "$ZT" $UNDEF -I "$LUA_INC" \
-    -o "$OUT/lua/rg.so" "$HERE/targets/lua_rg.c"
+    -o "$OUT/lua/rg.so" "$VDIR/targets/lua_rg.c"
 
 echo "== shell =="
 zig cc -shared -fPIC -O2 -target "$ZT" $UNDEF \
-    -o "$OUT/shell/rg.so" "$HERE/targets/shell_rg.c"
+    -o "$OUT/shell/rg.so" "$VDIR/targets/shell_rg.c"
 
 echo "== sqlite =="
 zig cc -shared -fPIC -O2 -target "$ZT" $UNDEF -I "$HERE/deps" \
-    -o "$OUT/sqlite/rg.so" "$HERE/targets/sqlite_rg.c"
+    -o "$OUT/sqlite/rg.so" "$VDIR/targets/sqlite_rg.c"
 
 find "$OUT" -type f | sort
