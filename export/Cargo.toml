@@ -1,0 +1,21 @@
+[package]
+name = "xpkg_rg"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "xpkg_rg"
+crate-type = ["cdylib"]
+
+[dependencies]
+grep-searcher = "0.1"
+grep-matcher = "0.1"
+grep-regex = "0.1"
+ignore = "0.4"
+
+[profile.release]
+panic = "unwind"
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
